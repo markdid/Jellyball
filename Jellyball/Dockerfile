@@ -3,7 +3,7 @@
 # the digest is documentation (the digest is authoritative). Debian bookworm is
 # the OS pin; python:3.12.x is the interpreter pin.
 # Playwright's Chromium is only published for amd64 and arm64 Linux.
-FROM python:3.15-slim-bookworm@sha256:4e03260adeeebafccd084f3584e6b84823aba5651cfb53ef8a078ed441ddf9cd
+FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
