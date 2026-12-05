@@ -1,0 +1,1 @@
+A network channel whose game stream fails (ABC, CBS, NBC, FOX, The CW) no longer switches to a local station's stream: the emergency search after every stream fails looks for the game again, as the regular search does.

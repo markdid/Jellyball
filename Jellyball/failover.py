@@ -869,14 +869,25 @@ async def emergency_rescrape(team_id: str) -> None:
             LOGGER.info("Emergency rescrape found streams early team=%s count=%d", team_id, len(streams))
 
     try:
-        candidates = await master_scrape(
-            data["query"],
-            team_name=data.get("name", team_id),
-            team_id=team_id,
-            search_terms=data.get("search_terms") or None,
-            always_live=bool(data.get("always_live")),
-            on_partial=_install_partial,
-        )
+        # A network channel searches for the game it carries, as in
+        # _trigger_scrape_unlocked: a plain "ABC" search returns local
+        # affiliate streams (news, weather), never the game.
+        game = network_games.current_game(data, stream_state) if data.get("always_live") else None
+        if game is not None:
+            candidates = await _scrape_network_game(
+                team_id, data, game, data["query"], data.get("name", team_id), on_partial=_install_partial,
+            )
+        elif network_games.is_broadcast_network(data) and not network_games.AFFILIATE_FALLBACK:
+            candidates = []
+        else:
+            candidates = await master_scrape(
+                data["query"],
+                team_name=data.get("name", team_id),
+                team_id=team_id,
+                search_terms=data.get("search_terms") or None,
+                always_live=bool(data.get("always_live")),
+                on_partial=_install_partial,
+            )
         async with _team_state_lock(team_id):
             current = stream_state.get(team_id)
             if current is not None:
